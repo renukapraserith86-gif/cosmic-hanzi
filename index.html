@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Hanzi - ท่องจักรวาลอักษรจีน</title>
+    <!-- Tailwind CSS สำหรับการจัดเลย์เอาต์ที่รวดเร็วและสวยงาม -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ฟอนต์ Google Fonts - Sarabun และ Mitr สำหรับความโมเดิร์น -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #030712;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .header-font {
+            font-family: 'Mitr', sans-serif;
+        }
+        /* เอฟเฟกต์การเรืองแสงสไตล์นีออน */
+        .neon-glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .neon-glow-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+        }
+        .neon-glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        /* ซ่อน Scrollbar ของบราวเซอร์เพื่อความแนบเนียนแบบ App */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 2px;
+        }
+        /* แอนิเมชันสำหรับปุ่มและองค์ประกอบต่าง ๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating-element {
+            animation: float 4s ease-in-out infinite;
+        }
+        /* สไตล์หน้าจอปรับขนาดตามหน้าจอมือถือ */
+        .game-container {
+            max-width: 480px;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center text-gray-100 min-h-screen">
+
+    <!-- พื้นหลังแคนวาสจำลองดวงดาวเคลื่อนไหวแบบ Real-time -->
+    <canvas id="starsCanvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"></canvas>
+
+    <!-- คอนเทนเนอร์หลักของแอปพลิเคชัน (จำลองขนาดเครื่องมือถือ) -->
+    <div class="game-container w-full bg-slate-950/85 backdrop-blur-md border-x border-slate-800/80 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- ================= HEADER / แถบด้านบน ================= -->
+        <header class="p-4 border-b border-slate-800 bg-slate-900/60 flex justify-between items-center z-10">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🚀</span>
+                <div>
+                    <h1 class="header-font text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Cosmic Hanzi</h1>
+                    <p class="text-[10px] text-gray-400">อักษรจีนท่องอวกาศ</p>
+                </div>
+            </div>
+            <!-- ปุ่มควบคุมเสียง -->
+            <div class="flex space-x-2">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 bg-slate-800 hover:bg-slate-700 active:scale-95 rounded-full transition-all text-xs" title="เปิด/ปิดเสียงเอฟเฟกต์">
+                    🔊
+                </button>
+                <button onclick="showScreen('about')" class="p-2 bg-slate-800 hover:bg-slate-700 active:scale-95 rounded-full transition-all text-xs" title="ผู้พัฒนา">
+                    👤
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= MAIN CONTENT AREA / พื้นที่แสดงผลหน้าจอต่าง ๆ ================= -->
+        <main class="flex-grow p-4 flex flex-col justify-start z-10 overflow-y-auto">
+            
+            <!-- ---------------- 1. หน้าหลัก (Home Screen) ---------------- -->
+            <section id="screen-home" class="flex flex-col items-center justify-center text-center space-y-6 py-8">
+                <div class="floating-element my-4 relative">
+                    <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center text-6xl shadow-xl neon-glow-purple">
+                        🪐
+                    </div>
+                    <!-- ตกแต่งดาวเคราะห์ดวงเล็กๆ ด้านข้าง -->
+                    <span class="absolute -top-2 -right-2 text-2xl animate-spin" style="animation-duration: 10s;">⭐</span>
+                    <span class="absolute -bottom-2 -left-2 text-2xl">☄️</span>
+                </div>
+
+                <div>
+                    <h2 class="header-font text-3xl font-extrabold tracking-wide text-white">COSMIC HANZI</h2>
+                    <p class="text-sm text-blue-300 mt-1">เกมการเรียนรู้อักษรจีนและดาราศาสตร์แสนสนุก</p>
+                </div>
+
+                <!-- ป้ายแสดงผู้พัฒนาบนหน้าแรก -->
+                <div class="bg-slate-900/80 border border-purple-500/30 rounded-xl p-3 w-full max-w-sm text-xs text-purple-200">
+                    <p class="font-semibold mb-1">🌠 ผลงานโดยนักพัฒนาวัยเยาว์</p>
+                    <p class="text-[11px] text-gray-400">นางสาวเรณุกา ประเสริฐ ม.6/6 เลขที่ 16</p>
+                </div>
+
+                <!-- เมนูปุ่มกดเข้าเล่น -->
+                <div class="w-full space-y-3 pt-4">
+                    <button onclick="showScreen('learn')" class="w-full py-4 px-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all transform flex items-center justify-between neon-glow-blue">
+                        <span>📖 1. เรียนรู้คำศัพท์ดวงดาว</span>
+                        <span class="text-xs bg-blue-900/60 px-2 py-1 rounded-full">เริ่มเรียน</span>
+                    </button>
+
+                    <button onclick="startQuizGame()" class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all transform flex items-center justify-between neon-glow-purple">
+                        <span>🎮 2. เกมตะลุยคำศัพท์อวกาศ</span>
+                        <span class="text-xs bg-purple-900/60 px-2 py-1 rounded-full font-normal">ตอบคำถาม</span>
+                    </button>
+
+                    <button onclick="startMeteorGame()" class="w-full py-4 px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all transform flex items-center justify-between neon-glow-emerald">
+                        <span>☄️ 3. เกมยิงอุกกาบาตอักษรจีน</span>
+                        <span class="text-xs bg-emerald-900/60 px-2 py-1 rounded-full font-normal">ท้าทาย</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 w-full text-center">
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
+                        <span class="text-xl">🏆</span>
+                        <p class="text-[10px] text-gray-400 mt-1">คะแนนตอบคำถามสูงสุด</p>
+                        <p id="highScoreText" class="text-sm font-bold text-blue-400">0 แต้ม</p>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
+                        <span class="text-xl">🛡️</span>
+                        <p class="text-[10px] text-gray-400 mt-1">สถิติป้องกันอุกกาบาต</p>
+                        <p id="highScoreMeteorText" class="text-sm font-bold text-emerald-400">0 คลื่น</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------- 2. หน้าบทเรียน (Learn Screen) ---------------- -->
+            <section id="screen-learn" class="hidden flex flex-col space-y-4 py-2">
+                <div class="flex justify-between items-center">
+                    <h2 class="header-font text-xl font-bold text-blue-400 flex items-center gap-2">
+                        <span>📖</span> คลังคัมภีร์ดวงดาว
+                    </h2>
+                    <button onclick="showScreen('home')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">
+                        กลับหน้าหลัก
+                    </button>
+                </div>
+                
+                <p class="text-xs text-gray-400">แตะที่ดวงดาวเพื่อศึกษาคำศัพท์ดาราศาสตร์ภาษาจีน พินอิน คำอ่าน และคำแปล พร้อมปุ่มออกเสียง!</p>
+
+                <!-- รายการการ์ดศัพท์ดาราศาสตร์จีน (Dynamic Render) -->
+                <div id="vocabulary-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                    <!-- การ์ดจะถูกใส่โดย JavaScript -->
+                </div>
+            </section>
+
+            <!-- ---------------- 3. หน้าเกมยิงคำถามสะสมแต้ม (Quiz Screen) ---------------- -->
+            <section id="screen-quiz" class="hidden flex flex-col space-y-4 py-2">
+                <!-- แถบพลังงานและคะแนนของยานอวกาศ -->
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-gray-400">พิกัดทางช้างเผือก: <span id="quiz-progress-text" class="text-blue-400 font-bold">1/10</span></span>
+                        <span class="text-yellow-400 font-bold flex items-center gap-1">⭐ คะแนน: <span id="quiz-score">0</span></span>
+                    </div>
+                    <!-- แถบแสดง HP หรือระดับพลังงาน -->
+                    <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                        <div id="quiz-health-bar" class="bg-gradient-to-r from-red-500 via-orange-400 to-green-500 h-full w-full transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- พื้นที่แสดงโจทย์คำถาม -->
+                <div class="bg-gradient-to-b from-indigo-950/60 to-slate-950 border border-indigo-500/30 rounded-2xl p-6 text-center space-y-4 relative">
+                    <span id="quiz-visual-emoji" class="text-6xl block floating-element">☀️</span>
+                    
+                    <div>
+                        <h3 id="quiz-question-title" class="text-xs text-indigo-300 tracking-widest uppercase">ความหมายของคำจีนนี้คืออะไร?</h3>
+                        <p id="quiz-chinese-word" class="text-4xl font-extrabold text-white my-2 tracking-wide">太阳</p>
+                        <p id="quiz-pinyin" class="text-sm text-gray-400 font-semibold italic">[ tàiyáng ]</p>
+                    </div>
+
+                    <!-- ปุ่มออกเสียงสำหรับเป็นตัวช่วย -->
+                    <button id="quiz-voice-btn" class="absolute top-2 right-2 p-2 bg-slate-900/80 hover:bg-slate-800 rounded-full border border-slate-700/50 text-sm">
+                        🔊 ฟังออกเสียง
+                    </button>
+                </div>
+
+                <!-- แถบแจ้งผลคำตอบ (ถูกต้อง/ผิด) -->
+                <div id="quiz-feedback" class="hidden text-center py-2 px-4 rounded-xl font-bold text-sm transition-all">
+                    คำตอบถูกต้อง! ยานพุ่งทะยานไปข้างหน้า 🚀
+                </div>
+
+                <!-- ตัวเลือกคำตอบ (4 ช้อยส์) -->
+                <div id="quiz-options-container" class="grid grid-cols-1 gap-2.5">
+                    <!-- ปุ่มตัวเลือกจะถูกสร้างโดย JS -->
+                </div>
+            </section>
+
+            <!-- ---------------- 4. หน้าจบเกมคำถาม (Quiz Result Screen) ---------------- -->
+            <section id="screen-quiz-result" class="hidden flex flex-col items-center justify-center text-center space-y-6 py-8">
+                <div class="w-24 h-24 rounded-full bg-yellow-500/20 border-2 border-yellow-500 flex items-center justify-center text-5xl animate-bounce">
+                    🏆
+                </div>
+
+                <div>
+                    <h2 class="header-font text-2xl font-bold text-yellow-400">ภารกิจสำรวจอวกาศเสร็จสิ้น!</h2>
+                    <p class="text-sm text-gray-400 mt-1">ยินดีด้วยกับการเรียนรู้และท่องจักรวาลดาราศาสตร์จีน</p>
+                </div>
+
+                <!-- สรุปสถิติผลงาน -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 w-full max-w-sm space-y-3">
+                    <div class="flex justify-between items-center text-sm border-b border-slate-800/80 pb-2">
+                        <span class="text-gray-400">คะแนนที่ได้ในรอบนี้</span>
+                        <span id="final-score-val" class="font-bold text-yellow-400">0 แต้ม</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm border-b border-slate-800/80 pb-2">
+                        <span class="text-gray-400">ความถูกต้องของการตอบ</span>
+                        <span id="final-accuracy-val" class="font-bold text-blue-400">0%</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">นักบินผู้ทดสอบความรู้</span>
+                        <span class="font-bold text-purple-400 text-right text-[11px]">เรณุกา ประเสริฐ ม.6/6</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มการควบคุมต่อ -->
+                <div class="w-full space-y-2">
+                    <button onclick="startQuizGame()" class="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white font-bold rounded-xl shadow-md transition-all">
+                        🚀 เล่นอีกครั้ง
+                    </button>
+                    <button onclick="showScreen('home')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-gray-300 font-semibold rounded-xl border border-slate-700 transition-all">
+                        🏠 กลับหน้าหลัก
+                    </button>
+                </div>
+            </section>
+
+            <!-- ---------------- 5. หน้าเกมยิงอุกกาบาต (Meteor Defense Game Screen) ---------------- -->
+            <section id="screen-meteor-game" class="hidden flex flex-col space-y-3 py-2">
+                <!-- แถบแสดงสถานะเกมอุกกาบาต -->
+                <div class="flex justify-between items-center bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-xs">
+                    <span class="text-emerald-400 font-bold">เกราะป้องกัน: <span id="meteor-shield">100</span>%</span>
+                    <span class="text-yellow-400 font-bold">เวฟคลื่น: <span id="meteor-wave">1</span></span>
+                    <span class="text-indigo-400 font-bold">สอยได้: <span id="meteor-score">0</span> ลูก</span>
+                </div>
+
+                <!-- พื้นที่จำลองการตกของอุกกาบาต (Canvas/DOM) -->
+                <div id="meteor-playfield" class="w-full h-72 bg-slate-950 border border-red-500/20 rounded-2xl relative overflow-hidden flex items-end justify-center">
+                    <!-- ทัศนียภาพของยานพิทักษ์ที่ฐานด้านล่าง -->
+                    <div class="absolute bottom-0 left-0 w-full h-8 bg-slate-900 border-t border-indigo-500/40 flex justify-center items-center z-10">
+                        <div class="w-12 h-6 bg-indigo-600 rounded-t-xl relative border-t-2 border-indigo-400">
+                            <!-- ปืนใหญ่เลเซอร์ -->
+                            <div class="w-2 h-4 bg-purple-400 absolute top-[-4px] left-[20px] rounded-t"></div>
+                        </div>
+                    </div>
+
+                    <!-- เอฟเฟกต์การยิงเลเซอร์ -->
+                    <div id="laser-line" class="absolute bottom-6 left-1/2 w-1 bg-red-500/80 shadow-[0_0_8px_#ef4444] h-0 transition-all duration-100 origin-bottom z-10"></div>
+
+                    <!-- พื้นที่ใส่อุกกาบาตลอยตกลงมา (สร้างโดย JS) -->
+                    <div id="meteor-elements-container" class="absolute inset-0 pointer-events-none"></div>
+
+                    <!-- ควัน/ออร่าอันตรายเมื่อเกราะต่ำ -->
+                    <div id="shield-alert-overlay" class="absolute inset-0 bg-red-600/10 pointer-events-none opacity-0 transition-opacity"></div>
+                </div>
+
+                <!-- แถบเป้าหมายการยิง -->
+                <div class="bg-indigo-950/40 border border-indigo-500/20 p-2 rounded-xl text-center">
+                    <p class="text-[10px] text-gray-400 uppercase">อุกกาบาตลูกที่จะตกถึงยานมีคำแปลว่า:</p>
+                    <p id="meteor-target-thai" class="text-xl font-extrabold text-indigo-300">-- กำลังเริ่ม --</p>
+                </div>
+
+                <!-- ปุ่มตัวเลือกยิงอุกกาบาต -->
+                <p class="text-[10px] text-center text-gray-400">แตะปุ่มศัพท์ภาษาจีนที่ถูกต้องเพื่อยิงสอยอุกกาบาต!</p>
+                <div id="meteor-answers-grid" class="grid grid-cols-2 gap-2">
+                    <!-- ปุ่มตัวเลือกภาษาจีนจะถูกเจนเรต -->
+                </div>
+
+                <!-- ปุ่มยอมแพ้/ออก -->
+                <button onclick="exitMeteorGame()" class="w-full py-1.5 text-xs text-gray-500 hover:text-gray-400 hover:bg-slate-900/50 rounded-lg transition-all mt-1">
+                    🏳️ ออกจากการรบอวกาศ
+                </button>
+            </section>
+
+            <!-- ---------------- 6. หน้าแสดงความยินดี/สรุปผลอุกกาบาต (Meteor GameOver) ---------------- -->
+            <section id="screen-meteor-result" class="hidden flex flex-col items-center justify-center text-center space-y-6 py-8">
+                <div class="w-24 h-24 rounded-full bg-red-500/20 border-2 border-red-500 flex items-center justify-center text-5xl">
+                    💥
+                </div>
+
+                <div>
+                    <h2 class="header-font text-2xl font-bold text-red-500">ยานเกราะถูกทำลายแล้ว!</h2>
+                    <p class="text-sm text-gray-400 mt-1">อุกกาบาตคำศัพท์ทะลวงผ่านระบบป้องกัน</p>
+                </div>
+
+                <!-- ตารางสรุปคะแนนเกราะ -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 w-full max-w-sm space-y-3">
+                    <div class="flex justify-between items-center text-sm border-b border-slate-800/80 pb-2">
+                        <span class="text-gray-400">ระดับคลื่นรบที่ต้านทานได้</span>
+                        <span id="final-meteor-wave" class="font-bold text-emerald-400">0 คลื่น</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm border-b border-slate-800/80 pb-2">
+                        <span class="text-gray-400">อุกกาบาตที่สลายได้</span>
+                        <span id="final-meteor-destroyed" class="font-bold text-yellow-400">0 ลูก</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">ผู้คุมป้อมปืนยานสำรวจ</span>
+                        <span class="font-bold text-purple-400 text-[11px]">เรณุกา ประเสริฐ ม.6/6</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มสั่งการรบต่อ -->
+                <div class="w-full space-y-2">
+                    <button onclick="startMeteorGame()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white font-bold rounded-xl shadow-md transition-all">
+                        🛸 ออกรบกอบกู้อีกครั้ง
+                    </button>
+                    <button onclick="showScreen('home')" class="w-full py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-gray-300 font-semibold rounded-xl border border-slate-700 transition-all">
+                        🏠 กลับหน้าหลัก
+                    </button>
+                </div>
+            </section>
+
+            <!-- ---------------- 7. หน้าผู้พัฒนา (About Screen) ---------------- -->
+            <section id="screen-about" class="hidden flex flex-col space-y-5 py-4 text-center items-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 p-1 shadow-lg neon-glow-purple">
+                    <div class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center text-4xl">
+                        👩‍🚀
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <h2 class="header-font text-2xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">ข้อมูลผู้พัฒนาเว็บไซค์</h2>
+                    <p class="text-xs text-gray-400">โครงงานคอมพิวเตอร์บูรณาการวิชาภาษาจีนและดาราศาสตร์</p>
+                </div>
+
+                <!-- การ์ดประวัติอย่างละเอียด -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 w-full max-w-sm space-y-4 text-left">
+                    <div class="space-y-1.5">
+                        <p class="text-xs text-blue-400 font-semibold uppercase tracking-wider">ชื่อ-นามสกุล</p>
+                        <p class="text-base text-white font-bold">นางสาวเรณุกา ประเสริฐ</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <p class="text-xs text-purple-400 font-semibold uppercase tracking-wider">ระดับชั้นศึกษา</p>
+                            <p class="text-sm text-white font-semibold">มัธยมศึกษาปีที่ 6/6</p>
+                        </div>
+                        <div class="space-y-1.5">
+                            <p class="text-xs text-pink-400 font-semibold uppercase tracking-wider">เลขประจำตัวสอบ</p>
+                            <p class="text-sm text-white font-semibold">เลขที่ 16</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5 pt-2 border-t border-slate-800/80 text-[11px] text-gray-400">
+                        <p class="text-xs text-emerald-400 font-semibold mb-1">🌠 แรงบันดาลใจการออกแบบ</p>
+                        ต้องการนำเสนอความรู้ด้านดาราศาสตร์ผ่านภาษาจีนอย่างง่าย โดยนำคำศัพท์เกี่ยวกับดวงดาว แสง และปรากฏการณ์ในอวกาศมาผสมผสานเข้ากับมินิเกม เพื่อกระตุ้นให้เด็กนักเรียนไทยและผู้ที่สนใจสามารถจดจำคำศัพท์พินอินภาษาจีนได้อย่างยาวนานและสนุกสนาน
+                    </div>
+                </div>
+
+                <!-- ข้อมูลติดต่อ / เครดิตเพิ่มเติม -->
+                <div class="text-[10px] text-gray-500 space-y-1">
+                    <p>พัฒนาโดยใช้ระบบ HTML5, Tailwind CSS, JavaScript ES6</p>
+                    <p>© 2026 Cosmic Hanzi Learning Platform. All rights reserved.</p>
+                </div>
+
+                <button onclick="showScreen('home')" class="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-md transition-all">
+                    กลับสู่หน้าหลัก
+                </button>
+            </section>
+
+        </main>
+
+        <!-- ================= FOOTER / แถบล่างแอปพลิเคชัน ================= -->
+        <footer class="p-3 border-t border-slate-900 bg-slate-950 text-center text-[10px] text-gray-500 z-10 flex justify-between items-center">
+            <span>ผู้พัฒนา: เรณุกา ประเสริฐ ม.6/6 เลขที่ 16</span>
+            <span class="text-indigo-400 font-bold">รุ่น 1.2 Stable</span>
+        </footer>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // ================= 1. ข้อมูลวิชาการ (ฐานข้อมูลคำศัพท์ดาราศาสตร์ภาษาจีน) =================
+        const COSMIC_WORDS = [
+            { chinese: "太阳", pinyin: "tàiyáng", thai: "ดวงอาทิตย์", desc: "ดาวฤกษ์ดวงใหญ่ตรงใจกลางระบบสุริยะ แหล่งพลังงานชีวิต", emoji: "☀️" },
+            { chinese: "月亮", pinyin: "yuèliang", thai: "ดวงจันทร์", desc: "บริวารดวงเดียวของโลกส่องสว่างนวลในยามค่ำคืน", emoji: "🌙" },
+            { chinese: "地球", pinyin: "dìqiú", thai: "โลก", desc: "ดาวเคราะห์ดวงที่สามจากดวงอาทิตย์ บ้านแสนอบอุ่นของเรา", emoji: "🌍" },
+            { chinese: "火星", pinyin: "huǒxīng", thai: "ดาวอังคาร", desc: "ฉายา 'ดาวสีแดง' เต็มไปด้วยทะเลทรายเหล็กและออกไซด์", emoji: "🔴" },
+            { chinese: "水星", pinyin: "shuǐxīng", thai: "ดาวพุธ", desc: "ดาวเคราะห์ที่เล็กที่สุดและอยู่ใกล้ดวงอาทิตย์มากที่สุด", emoji: "🪐" },
+            { chinese: "金星", pinyin: "jīnxīng", thai: "ดาวศุกร์", desc: "ดาวที่สว่างที่สุดในตอนค่ำคืน (ดาวประจำเมือง/ดาวรุ่ง)", emoji: "⭐" },
+            { chinese: "木星", pinyin: "mùxīng", thai: "ดาวพฤหัสบดี", desc: "พี่ใหญ่ยักษ์ก๊าซที่มีจุดแดงใหญ่อันตระการตาในอวกาศ", emoji: "🌀" },
+            { chinese: "土星", pinyin: "tǔxīng", thai: "ดาวเสาร์", desc: "ดาวเคราะห์ผู้มีวงแหวนน้ำแข็งและฝุ่นหินที่วิจิตรงดงามที่สุด", emoji: "🪐" },
+            { chinese: "流星", pinyin: "liúxīng", thai: "ดาวตก", desc: "ชิ้นส่วนเทหวัตถุที่เสียดสีกับบรรยากาศเกิดลำแสงวาบ", emoji: "☄️" },
+            { chinese: "黑洞", pinyin: "hēidòng", thai: "หลุมดำ", desc: "บริเวณในอวกาศที่มีแรงโน้มถ่วงสูงมาก แม้แต่แสงก็ไม่รอด", emoji: "🕳️" },
+            { chinese: "银河", pinyin: "yínhé", thai: "ทางช้างเผือก", desc: "แม่น้ำเงินยามวิกาล หรือดาราจักรแบนราบขนาดยักษ์ของเรา", emoji: "🌌" },
+            { chinese: "宇航员", pinyin: "yǔhángyuán", thai: "นักบินอวกาศ", desc: "มนุษย์ผู้เดินทางออกไปปฏิบัติหน้าที่วิจัยทางวิทยาศาสตร์นอกโลก", emoji: "👩‍🚀" }
+        ];
+
+        // ================= 2. สถานะระบบของเกม (Global State) =================
+        let isSoundEnabled = true;
+        let currentScreen = "home";
+
+        // คะแนนสูงสุดที่จำลองเก็บใน LocalStorage (ไม่มีเซิร์ฟเวอร์ภายนอก)
+        let localQuizHighScore = parseInt(localStorage.getItem("cosmic_quiz_highscore")) || 0;
+        let localMeteorHighScore = parseInt(localStorage.getItem("cosmic_meteor_highscore")) || 0;
+
+        // อัปเดตแสดงผลสถิติบนหน้าจอหลัก
+        document.getElementById("highScoreText").innerText = `${localQuizHighScore} แต้ม`;
+        document.getElementById("highScoreMeteorText").innerText = `${localMeteorHighScore} คลื่น`;
+
+        // สังเคราะห์เอฟเฟกต์เสียง (ด้วย Web Audio API เพื่อป้องกันปัญหาการเข้าถึงไฟล์)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playBeep(freq, duration, type = "sine") {
+            if (!isSoundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio play failed: ", e);
+            }
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const btn = document.getElementById("soundToggleBtn");
+            if (isSoundEnabled) {
+                btn.innerText = "🔊";
+                btn.classList.add("bg-slate-800");
+                playBeep(440, 0.1);
+            } else {
+                btn.innerText = "🔇";
+                btn.classList.remove("bg-slate-800");
+            }
+        }
+
+        // พูดออกเสียงภาษาจีนโดยใช้คุณสมบัติจำลองเสียงของเบราว์เซอร์
+        function speakChinese(text) {
+            if ('speechSynthesis' in window) {
+                // ยกเลิกเสียงที่กำลังพูดอยู่ก่อนหน้า
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85; // ความเร็วพอดีสำหรับการเรียนรู้
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.log("Speech synthesis not supported in this browser.");
+            }
+        }
+
+        // สลับแสดงผลแต่ละหน้าจอแบบ Single-page WebApp
+        function showScreen(screenId) {
+            playBeep(330, 0.05);
+            
+            // ซ่อนทุกหน้าจอ
+            document.querySelectorAll("main > section").forEach(sec => {
+                sec.classList.add("hidden");
+            });
+            // แสดงหน้าจอเป้าหมาย
+            document.getElementById(`screen-${screenId}`).classList.remove("hidden");
+            currentScreen = screenId;
+
+            // คอยหยุดเกมต่าง ๆ เมื่อย้ายหน้าระหว่างเล่น
+            if (screenId !== "quiz") stopQuizLogic();
+            if (screenId !== "meteor-game") stopMeteorLogic();
+        }
+
+        // ================= 3. ระบบแสดงเอฟเฟกต์แคนวาสดวงดาว (Starfield Background) =================
+        const canvas = document.getElementById("starsCanvas");
+        const ctx = canvas.getContext("2d");
+        let stars = [];
+        let shootingStars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.min(Math.floor(window.innerWidth / 12), 120);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    speed: 0.01 + Math.random() * 0.03
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // ลาดหลังฉากเนบิวล่าเล็กน้อย
+            const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 10, canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height));
+            gradient.addColorStop(0, '#060a1f');
+            gradient.addColorStop(1, '#02040a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // วาดและอัปเดตดวงดาว
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.fill();
+
+                // อัปเดตแสงวิบวับ
+                star.opacity += star.speed;
+                if (star.opacity > 1 || star.opacity < 0.1) {
+                    star.speed = -star.speed;
+                }
+            });
+
+            // เพิ่มโอกาสเกิดดาวตกเฉลี่ย 1.5% ต่อเฟรม
+            if (Math.random() < 0.015 && shootingStars.length < 3) {
+                shootingStars.push({
+                    x: Math.random() * canvas.width,
+                    y: 0,
+                    length: 40 + Math.random() * 60,
+                    speed: 4 + Math.random() * 6,
+                    angle: Math.PI / 4 + Math.random() * 0.1,
+                    opacity: 1
+                });
+            }
+
+            // วาดดาวตก
+            shootingStars.forEach((s, idx) => {
+                ctx.beginPath();
+                const endX = s.x - s.length * Math.cos(s.angle);
+                const endY = s.y + s.length * Math.sin(s.angle);
+                const grad = ctx.createLinearGradient(s.x, s.y, endX, endY);
+                grad.addColorStop(0, `rgba(147, 197, 253, ${s.opacity})`);
+                grad.addColorStop(1, 'rgba(147, 197, 253, 0)');
+                
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+
+                // อัปเดตพิกัดดาวตก
+                s.x += s.speed * Math.cos(s.angle);
+                s.y += s.speed * Math.sin(s.angle);
+                s.opacity -= 0.015;
+
+                if (s.opacity <= 0 || s.x > canvas.width || s.y > canvas.height) {
+                    shootingStars.splice(idx, 1);
+                }
+            });
+
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            drawStars();
+            renderLearnDeck(); // แสดงศัพท์หน้าคลังทันที
+        };
+
+        // ================= 4. ระบบคลังศัพท์ดาราศาสตร์ (Learn Deck Module) =================
+        function renderLearnDeck() {
+            const listContainer = document.getElementById("vocabulary-list");
+            listContainer.innerHTML = "";
+
+            COSMIC_WORDS.forEach((word) => {
+                const card = document.createElement("div");
+                card.className = "p-4 bg-slate-900/60 hover:bg-slate-900/90 active:scale-[0.98] border border-slate-800 hover:border-blue-500/50 rounded-xl flex items-center justify-between transition-all cursor-pointer";
+                
+                // คลิกเพื่อสั่งให้ออกเสียง
+                card.onclick = () => {
+                    speakChinese(word.chinese);
+                    playBeep(523.25, 0.1); // โน้ต C5
+                };
+
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3.5">
+                        <div class="w-12 h-12 bg-slate-950 rounded-full flex items-center justify-center text-2xl border border-slate-800">
+                            ${word.emoji}
+                        </div>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="text-xl font-extrabold text-white tracking-wide">${word.chinese}</span>
+                                <span class="text-xs text-blue-400 font-semibold italic">${word.pinyin}</span>
+                            </div>
+                            <p class="text-sm text-gray-200 font-semibold mt-0.5">${word.thai}</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5 max-w-[240px]">${word.desc}</p>
+                        </div>
+                    </div>
+                    <button class="p-2.5 bg-blue-900/30 border border-blue-500/20 hover:bg-blue-900/60 rounded-full text-blue-400 hover:scale-105 active:scale-95 transition-all">
+                        🔊
+                    </button>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        // ================= 5. ระบบเกมด่านควิซ (Space Quiz Quest) =================
+        let quizState = {
+            currentIndex: 0,
+            score: 0,
+            health: 100,
+            history: [] // เก็บดัชนีคำถามสุ่ม
+        };
+
+        function startQuizGame() {
+            // สุ่มจัดลำดับคำถาม 10 ข้อ
+            const shuffledIndices = Array.from({length: COSMIC_WORDS.length}, (_, i) => i)
+                                         .sort(() => Math.random() - 0.5)
+                                         .slice(0, 10);
+            
+            quizState = {
+                currentIndex: 0,
+                score: 0,
+                health: 100,
+                history: shuffledIndices
+            };
+
+            showScreen("quiz");
+            loadQuizQuestion();
+        }
+
+        function stopQuizLogic() {
+            // หยุด Logic ควิซชั่วคราว
+        }
+
+        function loadQuizQuestion() {
+            // ซ่อนฟีดแบคคำตอบ
+            const feedbackEl = document.getElementById("quiz-feedback");
+            feedbackEl.classList.add("hidden");
+
+            const currentIdx = quizState.history[quizState.currentIndex];
+            const currentQuestion = COSMIC_WORDS[currentIdx];
+
+            // อัปเดต UI หน้าด่าน
+            document.getElementById("quiz-progress-text").innerText = `${quizState.currentIndex + 1}/10`;
+            document.getElementById("quiz-score").innerText = quizState.score;
+            document.getElementById("quiz-health-bar").style.width = `${quizState.health}%`;
+            
+            document.getElementById("quiz-visual-emoji").innerText = currentQuestion.emoji;
+            document.getElementById("quiz-chinese-word").innerText = currentQuestion.chinese;
+            document.getElementById("quiz-pinyin").innerText = `[ ${currentQuestion.pinyin} ]`;
+
+            // กำหนดคลิกการพูดคำถาม
+            const voiceBtn = document.getElementById("quiz-voice-btn");
+            voiceBtn.onclick = () => {
+                speakChinese(currentQuestion.chinese);
+                playBeep(440, 0.08);
+            };
+            
+            // อ่านให้ฟังอัตโนมัติรอบแรกหลังจากโหลดคำถาม
+            setTimeout(() => {
+                if (currentScreen === "quiz") {
+                    speakChinese(currentQuestion.chinese);
+                }
+            }, 600);
+
+            // สร้างตัวเลือก 4 ช้อยส์
+            const optionsContainer = document.getElementById("quiz-options-container");
+            optionsContainer.innerHTML = "";
+
+            // ดึงคำแปลไทยที่ถูกต้อง และสุ่มตัวเลือกผิดอีก 3 ตัวข้อ
+            let choices = [currentQuestion.thai];
+            let pool = COSMIC_WORDS.filter(w => w.thai !== currentQuestion.thai).map(w => w.thai);
+            pool.sort(() => Math.random() - 0.5);
+            choices.push(...pool.slice(0, 3));
+            
+            // สับเปลี่ยนช้อยส์
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach((choice, index) => {
+                const btn = document.createElement("button");
+                btn.className = "w-full py-3 px-4 bg-slate-900/80 hover:bg-slate-800 active:scale-98 text-left rounded-xl border border-slate-800 hover:border-indigo-500/50 transition-all font-semibold flex items-center space-x-3";
+                
+                // ใส่ตัวเลือกสติ๊กเกอร์ดวงดาวลำดับช้อยส์
+                const letters = ["A", "B", "C", "D"];
+                btn.innerHTML = `
+                    <span class="w-7 h-7 bg-indigo-950 border border-indigo-500/30 rounded-full flex items-center justify-center text-xs font-bold text-indigo-300">${letters[index]}</span>
+                    <span class="text-sm text-gray-200">${choice}</span>
+                `;
+
+                btn.onclick = () => selectQuizAnswer(choice, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectQuizAnswer(selectedChoice, selectedBtn) {
+            const currentIdx = quizState.history[quizState.currentIndex];
+            const correctText = COSMIC_WORDS[currentIdx].thai;
+            const feedbackEl = document.getElementById("quiz-feedback");
+            
+            // ปิดการใช้งานปุ่มทั้งหมดชั่วคราวเพื่อป้องกันกดซ้ำ
+            document.querySelectorAll("#quiz-options-container button").forEach(b => {
+                b.disabled = true;
+                b.classList.add("opacity-50");
+            });
+
+            if (selectedChoice === correctText) {
+                // ตอบถูก
+                quizState.score += 10;
+                feedbackEl.innerText = "ถูกต้อง! ยานสำรวจได้รับเชื้อเพลิงเสริม 🚀";
+                feedbackEl.className = "block text-center py-2 px-4 rounded-xl font-bold text-xs bg-emerald-950 border border-emerald-500/30 text-emerald-400";
+                
+                // ระบายสีปุ่มสีเขียว
+                selectedBtn.classList.remove("opacity-50", "border-slate-800");
+                selectedBtn.classList.add("border-emerald-500", "bg-emerald-950/30", "opacity-100");
+                
+                playBeep(523, 0.08);
+                setTimeout(() => playBeep(659, 0.12), 80);
+                setTimeout(() => playBeep(784, 0.15), 160);
+            } else {
+                // ตอบผิด
+                quizState.health = Math.max(0, quizState.health - 25);
+                feedbackEl.innerText = `คำตอบที่ถูกคือ: "${correctText}" ⚠️`;
+                feedbackEl.className = "block text-center py-2 px-4 rounded-xl font-bold text-xs bg-red-950 border border-red-500/30 text-red-400";
+                
+                // ระบายสีปุ่มสีแดง
+                selectedBtn.classList.remove("opacity-50", "border-slate-800");
+                selectedBtn.classList.add("border-red-500", "bg-red-950/30", "opacity-100");
+                
+                playBeep(220, 0.2, "sawtooth");
+            }
+
+            document.getElementById("quiz-score").innerText = quizState.score;
+            document.getElementById("quiz-health-bar").style.width = `${quizState.health}%`;
+
+            // ดีเลย์ 2 วินาทีเพื่อโหลดข้อถัดไป
+            setTimeout(() => {
+                quizState.currentIndex++;
+                if (quizState.currentIndex < 10 && quizState.health > 0) {
+                    loadQuizQuestion();
+                } else {
+                    finishQuizGame();
+                }
+            }, 2000);
+        }
+
+        function finishQuizGame() {
+            showScreen("quiz-result");
+            
+            // ประมวลผลคะแนนและเปอร์เซ็นต์
+            const finalScore = quizState.score;
+            const accuracy = (quizState.score / (quizState.currentIndex || 1)) * 10; // คะแนนข้อละ 10 แต้ม
+
+            document.getElementById("final-score-val").innerText = `${finalScore} แต้ม`;
+            document.getElementById("final-accuracy-val").innerText = `${accuracy}%`;
+
+            // บันทึกสถิติสูงสุด
+            if (finalScore > localQuizHighScore) {
+                localQuizHighScore = finalScore;
+                localStorage.setItem("cosmic_quiz_highscore", finalScore);
+                document.getElementById("highScoreText").innerText = `${finalScore} แต้ม`;
+            }
+        }
+
+
+        // ================= 6. ระบบเกมยิงอุกกาบาต (Meteor Defense Game Module) =================
+        let meteorState = {
+            shield: 100,
+            wave: 1,
+            score: 0,
+            activeMeteor: null, // พารามิเตอร์ข้อมูลลูกอุกกาบาตเด่นที่ตกอยู่
+            meteorsList: [],
+            gameLoopId: null,
+            difficultySpeed: 0.8
+        };
+
+        const PLAYFIELD_HEIGHT = 288; // 72ใน tailwind เท่ากับ 18rem = 288px
+
+        function startMeteorGame() {
+            meteorState = {
+                shield: 100,
+                wave: 1,
+                score: 0,
+                activeMeteor: null,
+                meteorsList: [],
+                difficultySpeed: 0.8
+            };
+
+            showScreen("meteor-game");
+            
+            // เริ่มต้นระบบ Loop เกม
+            if (meteorState.gameLoopId) clearInterval(meteorState.gameLoopId);
+            meteorState.gameLoopId = setInterval(updateMeteorPhysics, 50);
+
+            spawnNextMeteorWave();
+        }
+
+        function stopMeteorLogic() {
+            if (meteorState.gameLoopId) {
+                clearInterval(meteorState.gameLoopId);
+                meteorState.gameLoopId = null;
+            }
+            document.getElementById("meteor-elements-container").innerHTML = "";
+        }
+
+        function spawnNextMeteorWave() {
+            // สร้างลูกอุกกาบาตลูกใหม่
+            const randomWordIdx = Math.floor(Math.random() * COSMIC_WORDS.length);
+            const currentWord = COSMIC_WORDS[randomWordIdx];
+
+            // ล้างอุกกาบาตที่ตกค้างใน DOM เดิม
+            const container = document.getElementById("meteor-elements-container");
+            container.innerHTML = "";
+
+            // สุ่มตำแหน่งแกน X สำหรับให้ตกลงมา
+            const randX = 30 + Math.random() * (document.getElementById("meteor-playfield").clientWidth - 110);
+            
+            // ข้อมูลอุกกาบาตใหม่
+            meteorState.activeMeteor = {
+                word: currentWord,
+                posY: 0, // บนสุด
+                posX: randX
+            };
+
+            // อัปเดตเป้าหมายภาษาไทยที่ผู้เล่นต้องเล็งยิงสลักคีย์เวิร์ด
+            document.getElementById("meteor-target-thai").innerText = currentWord.thai;
+
+            // วาดลูกกลมๆ อุกกาบาตลงบนกระดานจำลอง
+            const meteorDiv = document.createElement("div");
+            meteorDiv.id = "live-meteor-element";
+            meteorDiv.className = "absolute bg-gradient-to-br from-amber-600 via-orange-700 to-red-900 border border-orange-500/50 rounded-full flex flex-col justify-center items-center shadow-[0_0_12px_rgba(239,68,68,0.5)] p-2 transition-all text-center";
+            meteorDiv.style.width = "75px";
+            meteorDiv.style.height = "75px";
+            meteorDiv.style.left = `${randX}px`;
+            meteorDiv.style.top = `0px`;
+
+            meteorDiv.innerHTML = `
+                <span class="text-xs text-orange-200 font-bold">${currentWord.emoji}</span>
+                <span class="text-sm font-extrabold text-white mt-0.5">${currentWord.chinese}</span>
+            `;
+            container.appendChild(meteorDiv);
+
+            // ผลิตตัวเลือกตอบแบบสุ่มให้ผู้เล่นเลือกยิงด้านล่าง
+            generateMeteorAnswers(currentWord);
+
+            // อัปเดต UI สถิติ
+            document.getElementById("meteor-shield").innerText = meteorState.shield;
+            document.getElementById("meteor-wave").innerText = meteorState.wave;
+            document.getElementById("meteor-score").innerText = meteorState.score;
+        }
+
+        function generateMeteorAnswers(correctWord) {
+            const grid = document.getElementById("meteor-answers-grid");
+            grid.innerHTML = "";
+
+            // ตัวเลือกตอบต้องประกอบด้วย คำศัพท์จีน 4 ช้อยส์ (มีตัวถูก 1 ตัว)
+            let choices = [correctWord];
+            let pool = COSMIC_WORDS.filter(w => w.chinese !== correctWord.chinese);
+            pool.sort(() => Math.random() - 0.5);
+            choices.push(...pool.slice(0, 3));
+            
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach((choice) => {
+                const btn = document.createElement("button");
+                btn.className = "py-3 px-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-center text-sm font-bold text-white border border-slate-800 hover:border-emerald-500 rounded-xl transition-all shadow-sm flex flex-col items-center justify-center";
+                btn.innerHTML = `
+                    <span class="text-base text-emerald-400 font-extrabold tracking-wide">${choice.chinese}</span>
+                    <span class="text-[9px] text-gray-400 font-semibold mt-0.5">${choice.pinyin}</span>
+                `;
+                btn.onclick = () => shootMeteorLaser(choice, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        // อัปเดตพิกัดความสูงของอุกกาบาตที่กำลังตกลงมา (Loop)
+        function updateMeteorPhysics() {
+            if (!meteorState.activeMeteor) return;
+
+            const meteor = meteorState.activeMeteor;
+            // เพิ่มระดับการตกอย่างรวดเร็วขึ้นตามจำนวนเวฟคลื่นรบ
+            const speed = meteorState.difficultySpeed + (meteorState.wave * 0.12);
+            meteor.posY += speed;
+
+            const meteorEl = document.getElementById("live-meteor-element");
+            if (meteorEl) {
+                meteorEl.style.top = `${meteor.posY}px`;
+                
+                // แอนิเมชันหมุนวงล้ออุกกาบาตสุ่มเพื่อความสวยสมจริง
+                meteorEl.style.transform = `rotate(${meteor.posY * 0.8}deg)`;
+            }
+
+            // ตรวจสอบความเสียหายกรณีพุ่งชนเกราะของยาน (ชนขอบล่างของกล่องเล่นสูง 288px)
+            if (meteor.posY >= (PLAYFIELD_HEIGHT - 90)) {
+                triggerMeteorCrash();
+            }
+        }
+
+        // เลเซอร์ยิงทำลายอุกกาบาต
+        function shootMeteorLaser(selectedChoice, selectedBtn) {
+            const currentMeteor = meteorState.activeMeteor;
+            if (!currentMeteor) return;
+
+            // เล็งพิกัดเพื่อแสดงแอนิเมชันลำแสงเลเซอร์แดงวิ่งพุ่งขึ้นไป
+            const laserLine = document.getElementById("laser-line");
+            const playfieldWidth = document.getElementById("meteor-playfield").clientWidth;
+            
+            // แอนิเมชันเลเซอร์ยิง
+            laserLine.style.left = `${currentMeteor.posX + 37}px`; // กึ่งกลางตัวลูกอุกกาบาตพอดี
+            laserLine.style.height = `${PLAYFIELD_HEIGHT - currentMeteor.posY - 40}px`;
+            laserLine.style.bottom = "32px"; // ยิงออกมาจากส่วนป้อมปืน
+
+            // ปิดการคลิกปุ่มทั้งหมดบนบอร์ดป้องกันยิงรั่ว
+            document.querySelectorAll("#meteor-answers-grid button").forEach(b => b.disabled = true);
+
+            setTimeout(() => {
+                // เคลียร์สายตาเลเซอร์กลับเป็นศูนย์
+                laserLine.style.height = "0";
+            }, 150);
+
+            if (selectedChoice.chinese === currentMeteor.word.chinese) {
+                // ยิงโดนอุกกาบาตสำเร็จ
+                playBeep(880, 0.08, "triangle");
+                setTimeout(() => playBeep(1200, 0.1, "triangle"), 70);
+
+                // แสดงเอฟเฟกต์ระเบิดเปลี่ยนสีลูกกลมๆ
+                const meteorEl = document.getElementById("live-meteor-element");
+                if (meteorEl) {
+                    meteorEl.className = "absolute bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full flex items-center justify-center text-lg animate-ping duration-150 p-2 z-20";
+                    meteorEl.innerHTML = "💥";
+                }
+
+                meteorState.score++;
+                meteorState.wave++;
+
+                // เพิ่มความคุ้นชินเสียงพูดด้วยการออกเสียงเมื่อยิงทำลายเพื่อจำศัพท์ได้ดีขึ้น
+                speakChinese(currentMeteor.word.chinese);
+
+                setTimeout(() => {
+                    spawnNextMeteorWave();
+                }, 350);
+            } else {
+                // ตอบผิด (ยิงพลาดเป้าหมาย)
+                playBeep(180, 0.3, "sawtooth");
+                selectedBtn.classList.add("border-red-500", "bg-red-950/40");
+                
+                // คืนค่าปุ่มอื่นๆ กลับมาเผื่อให้พยายามแก้ตัวอีกรอบจนกว่าเวลาจะหมด
+                setTimeout(() => {
+                    document.querySelectorAll("#meteor-answers-grid button").forEach(b => {
+                        if (!b.classList.contains("bg-red-950/40")) {
+                            b.disabled = false;
+                        }
+                    });
+                }, 500);
+            }
+        }
+
+        // อุกกาบาตชนเกราะ
+        function triggerMeteorCrash() {
+            playBeep(130, 0.4, "triangle");
+
+            meteorState.shield = Math.max(0, meteorState.shield - 35);
+            document.getElementById("meteor-shield").innerText = meteorState.shield;
+
+            // เอฟเฟกต์หน้าจอสั่นกระพริบแดงเตือนเกราะต่ำ
+            const alertOverlay = document.getElementById("shield-alert-overlay");
+            alertOverlay.style.opacity = "0.6";
+            setTimeout(() => alertOverlay.style.opacity = "0", 300);
+
+            // ลบสถานะลูกอุกกาบาตปัจจุบัน
+            meteorState.activeMeteor = null;
+            document.getElementById("meteor-elements-container").innerHTML = "";
+
+            if (meteorState.shield <= 0) {
+                finishMeteorGame();
+            } else {
+                // ลุยเวฟถัดไป
+                setTimeout(() => {
+                    spawnNextMeteorWave();
+                }, 800);
+            }
+        }
+
+        function finishMeteorGame() {
+            stopMeteorLogic();
+            showScreen("meteor-result");
+
+            const finalWave = meteorState.wave;
+            const finalDestroyed = meteorState.score;
+
+            document.getElementById("final-meteor-wave").innerText = `${finalWave} คลื่นดั่งใจ`;
+            document.getElementById("final-meteor-destroyed").innerText = `${finalDestroyed} ลูกดวงดาว`;
+
+            // บันทึกสถิติสูงสุด
+            if (finalWave > localMeteorHighScore) {
+                localMeteorHighScore = finalWave;
+                localStorage.setItem("cosmic_meteor_highscore", finalWave);
+                document.getElementById("highScoreMeteorText").innerText = `${finalWave} คลื่น`;
+            }
+        }
+
+        function exitMeteorGame() {
+            stopMeteorLogic();
+            showScreen("home");
+        }
+    </script>
+</body>
+</html>
